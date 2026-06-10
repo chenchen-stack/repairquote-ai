@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "RepairQuote AI",
+    "slug": "repairquote-ai",
+    "version": "1.0.0",
+    "scheme": "repairquote",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "splash": {
+      "backgroundColor": "#1E3A5F",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.repairquote.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "RepairQuote AI uses your camera so you can take photos of the repair issue to share with service providers. Photos are only attached when you choose to add them.",
+        "NSPhotoLibraryUsageDescription": "RepairQuote AI accesses your photo library so you can attach existing photos of the repair issue. Only the photos you select are uploaded.",
+        "NSLocationWhenInUseUsageDescription": "RepairQuote AI can use your location to find repair service providers near your property. This is optional — you can always type an address manually.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]
+          }
+        ]
+      }
+    },
+    "android": {
+      "package": "com.repairquote.app",
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "RepairQuote AI accesses your photo library so you can attach photos of the repair issue.",
+          "cameraPermission": "RepairQuote AI uses your camera so you can take photos of the repair issue."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "RepairQuote AI can use your location to find repair providers near your property. You can always type an address manually instead."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

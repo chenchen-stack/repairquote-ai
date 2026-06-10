@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: repairquote-db
+    environment:
+      POSTGRES_USER: repairquote
+      POSTGRES_PASSWORD: repairquote
+      POSTGRES_DB: repairquote
+    ports:
+      - "5432:5432"
+    volumes:
+      - repairquote_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repairquote"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: repairquote-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://repairquote:repairquote@db:5432/repairquote
+      JWT_SECRET: local-dev-secret-change-in-production
+      PORT: 4000
+      HOST: 0.0.0.0
+      VENDOR_PROVIDER: mock
+      OUTREACH_MODE: draft
+      ENABLE_LIVE_OUTREACH: "false"
+    ports:
+      - "4000:4000"
+
+volumes:
+  repairquote_pgdata:

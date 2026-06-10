@@ -1,0 +1,216 @@
+// Production schema (PostgreSQL). Same shape as schema.prisma (SQLite).
+// Usage: npm run db:push:postgres with DATABASE_URL=postgresql://...
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password_hash String
+  full_name     String
+  phone         String?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  deleted_at    DateTime?
+
+  properties      Property[]
+  repair_requests RepairRequest[]
+  audit_logs      AuditLog[]
+}
+
+model Property {
+  id                  String   @id @default(cuid())
+  user_id             String
+  property_name       String
+  address_line1       String
+  address_line2       String?
+  city                String
+  state               String
+  zip                 String
+  latitude            Float?
+  longitude           Float?
+  property_type       String
+  notes               String?
+  access_instructions String?
+  is_default          Boolean  @default(false)
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  user            User            @relation(fields: [user_id], references: [id])
+  repair_requests RepairRequest[]
+
+  @@index([user_id])
+}
+
+model RepairRequest {
+  id                       String   @id @default(cuid())
+  user_id                  String
+  property_id              String
+  repair_category          String
+  problem_description      String
+  urgency                  String
+  preferred_time_windows   String   @default("[]")
+  flexible_schedule        Boolean  @default(false)
+  budget_min               Float?
+  budget_max               Float?
+  contact_name             String
+  contact_email            String
+  contact_phone            String?
+  contact_preference       String
+  status                   String   @default("submitted")
+  ai_issue_summary         String?
+  ai_suggested_vendor_type String?
+  ai_search_terms_json     String   @default("[]")
+  ai_missing_details_json  String   @default("[]")
+  ai_risk_flags_json       String   @default("[]")
+  created_at               DateTime @default(now())
+  updated_at               DateTime @updatedAt
+
+  user              User                  @relation(fields: [user_id], references: [id])
+  property          Property              @relation(fields: [property_id], references: [id])
+  photos            RepairPhoto[]
+  request_vendors   RepairRequestVendor[]
+  outreach_messages OutreachMessage[]
+  quote_options     QuoteOption[]
+  audit_logs        AuditLog[]
+
+  @@index([user_id])
+  @@index([property_id])
+}
+
+model RepairPhoto {
+  id                String   @id @default(cuid())
+  repair_request_id String
+  file_url          String
+  file_name         String
+  mime_type         String
+  created_at        DateTime @default(now())
+
+  repair_request RepairRequest @relation(fields: [repair_request_id], references: [id], onDelete: Cascade)
+
+  @@index([repair_request_id])
+}
+
+model Vendor {
+  id             String   @id @default(cuid())
+  name           String
+  category       String
+  phone          String?
+  email          String?
+  website        String?
+  address        String?
+  city           String?
+  state          String?
+  zip            String?
+  latitude       Float?
+  longitude      Float?
+  rating         Float?
+  review_count   Int?
+  source         String
+  source_id      String?
+  distance_miles Float?
+  consent_status String   @default("unknown")
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  request_vendors   RepairRequestVendor[]
+  outreach_messages OutreachMessage[]
+  quote_options     QuoteOption[]
+
+  @@unique([source, source_id])
+  @@index([category, city])
+}
+
+model RepairRequestVendor {
+  id                    String   @id @default(cuid())
+  repair_request_id     String
+  vendor_id             String
+  selected_for_outreach Boolean  @default(false)
+  search_rank           Int      @default(0)
+  created_at            DateTime @default(now())
+
+  repair_request RepairRequest @relation(fields: [repair_request_id], references: [id], onDelete: Cascade)
+  vendor         Vendor        @relation(fields: [vendor_id], references: [id])
+
+  @@unique([repair_request_id, vendor_id])
+}
+
+model OutreachMessage {
+  id                     String    @id @default(cuid())
+  repair_request_id      String
+  vendor_id              String
+  channel                String
+  subject                String?
+  message_body           String
+  status                 String    @default("draft")
+  raw_reply              String?
+  reply_notes            String?
+  parsed_quote_min       Float?
+  parsed_quote_max       Float?
+  parsed_quote_amount    Float?
+  parsed_availability    String?
+  parsed_conditions      String?
+  parsed_needs_more_info Boolean   @default(false)
+  parsed_declined        Boolean   @default(false)
+  confidence_score       Float?
+  sent_at                DateTime?
+  replied_at             DateTime?
+  created_at             DateTime  @default(now())
+  updated_at             DateTime  @updatedAt
+
+  repair_request RepairRequest @relation(fields: [repair_request_id], references: [id], onDelete: Cascade)
+  vendor         Vendor        @relation(fields: [vendor_id], references: [id])
+  quote_options  QuoteOption[]
+
+  @@index([repair_request_id])
+}
+
+model QuoteOption {
+  id                    String   @id @default(cuid())
+  repair_request_id     String
+  vendor_id             String
+  outreach_message_id   String?
+  quote_min             Float?
+  quote_max             Float?
+  quote_amount          Float?
+  availability          String?
+  conditions            String?
+  score                 Float    @default(0)
+  recommendation_reason String   @default("")
+  risk_note             String?
+  status                String   @default("candidate")
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  repair_request   RepairRequest    @relation(fields: [repair_request_id], references: [id], onDelete: Cascade)
+  vendor           Vendor           @relation(fields: [vendor_id], references: [id])
+  outreach_message OutreachMessage? @relation(fields: [outreach_message_id], references: [id])
+
+  @@index([repair_request_id])
+}
+
+model AuditLog {
+  id                String   @id @default(cuid())
+  user_id           String?
+  repair_request_id String?
+  actor             String
+  action            String
+  entity_type       String
+  entity_id         String?
+  before_json       String?
+  after_json        String?
+  created_at        DateTime @default(now())
+
+  user           User?          @relation(fields: [user_id], references: [id])
+  repair_request RepairRequest? @relation(fields: [repair_request_id], references: [id])
+
+  @@index([repair_request_id])
+  @@index([user_id])
+}

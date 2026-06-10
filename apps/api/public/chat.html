@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RepairQuote AI · 维修报价助手</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --panel-2: #1e222e;
+    --border: #2a2f3d;
+    --text: #e8eaf0;
+    --text-dim: #9aa1b3;
+    --accent: #6366f1;
+    --accent-2: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1e1b4b 0%, var(--bg) 55%);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15, 17, 23, 0.8);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  header h1 { font-size: 16px; font-weight: 600; }
+  header .sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  header .spacer { flex: 1; }
+  .pill {
+    font-size: 12px; color: var(--text-dim);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 12px; background: var(--panel);
+    max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .btn-ghost {
+    background: none; border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 8px; padding: 7px 14px; font-size: 13px; cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ---------- chat ---------- */
+  main { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+  .thread { max-width: 860px; margin: 0 auto; padding: 28px 20px 16px; display: flex; flex-direction: column; gap: 18px; }
+
+  .msg { display: flex; gap: 12px; max-width: 92%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+    background: var(--panel-2); border: 1px solid var(--border);
+  }
+  .msg.user .avatar { background: linear-gradient(135deg, var(--accent), #a855f7); border: none; }
+  .bubble {
+    padding: 12px 16px; border-radius: var(--radius); font-size: 14.5px; line-height: 1.65;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .msg.assistant .bubble { background: var(--panel); border: 1px solid var(--border); border-top-left-radius: 4px; }
+  .msg.user .bubble { background: linear-gradient(135deg, #4f46e5, #7c3aed); border-top-right-radius: 4px; }
+  .msg .stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  /* ---------- cards ---------- */
+  .card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; font-size: 13.5px;
+  }
+  .card h3 { font-size: 13px; color: var(--text-dim); font-weight: 600; margin-bottom: 10px; letter-spacing: .3px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+  .row:first-of-type { border-top: none; }
+  .row .name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .meta { color: var(--text-dim); font-size: 12.5px; white-space: nowrap; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(99, 102, 241, .15); color: var(--accent-2); white-space: nowrap;
+  }
+  .badge.green { background: rgba(52, 211, 153, .12); color: var(--green); }
+  .badge.amber { background: rgba(251, 191, 36, .12); color: var(--amber); }
+
+  .draft { border-top: 1px solid var(--border); padding: 10px 0; }
+  .draft:first-of-type { border-top: none; padding-top: 2px; }
+  .draft .head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .draft .head .name { font-weight: 600; flex: 1; }
+  .draft pre {
+    font-family: inherit; white-space: pre-wrap; word-break: break-word;
+    color: var(--text-dim); font-size: 13px; line-height: 1.6;
+    background: var(--bg); border-radius: 8px; padding: 10px 12px;
+  }
+  .copy-btn {
+    background: none; border: 1px solid var(--border); color: var(--text-dim);
+    font-size: 12px; border-radius: 6px; padding: 4px 10px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  .quote-item { border-top: 1px solid var(--border); padding: 10px 0; }
+  .quote-item:first-of-type { border-top: none; padding-top: 2px; }
+  .quote-item .head { display: flex; align-items: center; gap: 10px; }
+  .quote-item .rank { font-size: 18px; }
+  .quote-item .name { font-weight: 600; flex: 1; }
+  .quote-item .price { font-weight: 700; color: var(--green); }
+  .scorebar { height: 5px; background: var(--bg); border-radius: 3px; margin: 8px 0 6px; overflow: hidden; }
+  .scorebar > div { height: 100%; background: linear-gradient(90deg, var(--accent), #a855f7); border-radius: 3px; }
+  .quote-item .reason { color: var(--text-dim); font-size: 12.5px; line-height: 1.5; }
+  .quote-item .risk { color: var(--amber); font-size: 12.5px; margin-top: 4px; }
+
+  /* ---------- typing ---------- */
+  .typing { display: inline-flex; gap: 5px; padding: 6px 2px; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 70%, 100% { opacity: .25; } 35% { opacity: 1; } }
+
+  /* ---------- composer ---------- */
+  .composer-wrap { border-top: 1px solid var(--border); background: rgba(15, 17, 23, .85); backdrop-filter: blur(8px); }
+  .composer { max-width: 860px; margin: 0 auto; padding: 12px 20px 18px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip {
+    font-size: 12.5px; color: var(--text-dim); background: var(--panel);
+    border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; cursor: pointer;
+    transition: all .15s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  .inputbox {
+    display: flex; gap: 10px; align-items: flex-end;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px;
+    transition: border-color .15s;
+  }
+  .inputbox:focus-within { border-color: var(--accent); }
+  textarea {
+    flex: 1; background: none; border: none; outline: none; resize: none;
+    color: var(--text); font-family: inherit; font-size: 14.5px; line-height: 1.5;
+    max-height: 140px;
+  }
+  textarea::placeholder { color: #565d70; }
+  .send-btn {
+    width: 38px; height: 38px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: opacity .15s;
+  }
+  .send-btn:disabled { opacity: .4; cursor: default; }
+  .disclaimer { text-align: center; font-size: 11.5px; color: #565d70; margin-top: 8px; }
+
+  /* ---------- login ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(900px 500px at 70% -10%, #1e1b4b 0%, var(--bg) 60%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-card {
+    width: 360px; background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+    padding: 34px 30px;
+  }
+  .login-card .logo { width: 48px; height: 48px; font-size: 24px; border-radius: 14px; margin-bottom: 18px; }
+  .login-card h2 { font-size: 20px; margin-bottom: 6px; }
+  .login-card p { font-size: 13px; color: var(--text-dim); margin-bottom: 22px; line-height: 1.6; }
+  .login-card label { display: block; font-size: 12.5px; color: var(--text-dim); margin: 14px 0 6px; }
+  .login-card input {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 13px; color: var(--text); font-size: 14px; outline: none;
+  }
+  .login-card input:focus { border-color: var(--accent); }
+  .login-btn {
+    width: 100%; margin-top: 22px; padding: 12px; border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; font-size: 14.5px; font-weight: 600;
+  }
+  .login-err { color: var(--red); font-size: 12.5px; margin-top: 10px; min-height: 16px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- 登录层 -->
+<div class="overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="logo">🔧</div>
+    <h2>RepairQuote AI</h2>
+    <p>自然语言维修报价助手 —— 一句话描述问题，自动整理需求、搜索商家、生成询价草稿、解析报价并推荐 Top 3。</p>
+    <label>邮箱</label>
+    <input id="email" type="email" value="demo@repairquote.app" />
+    <label>密码</label>
+    <input id="password" type="password" value="Demo1234!" />
+    <button class="login-btn" id="loginBtn">登录</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">🔧</div>
+  <div>
+    <h1>维修报价助手</h1>
+    <div class="sub">自然语言交互 · AI 全流程编排</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill hidden" id="statusPill"></div>
+  <button class="btn-ghost" id="newChatBtn">新对话</button>
+  <button class="btn-ghost" id="logoutBtn">退出</button>
+</header>
+
+<main id="main">
+  <div class="thread" id="thread"></div>
+</main>
+
+<div class="composer-wrap">
+  <div class="composer">
+    <div class="chips" id="chips">
+      <button class="chip">厨房水龙头一直漏水，比较急，预算 100-300</button>
+      <button class="chip">卧室空调不制冷了，不太急</button>
+      <button class="chip">商家回复：Can do it tomorrow morning, $150-$200 depending on parts</button>
+      <button class="chip">对比报价</button>
+      <button class="chip">选择 1</button>
+      <button class="chip">进度</button>
+    </div>
+    <div class="inputbox">
+      <textarea id="input" rows="1" placeholder="描述维修问题，或粘贴商家回复…（Enter 发送，Shift+Enter 换行）"></textarea>
+      <button class="send-btn" id="sendBtn" title="发送">➤</button>
+    </div>
+    <div class="disclaimer">所有报价均为估算，最终价格以上门检查为准 · 询价草稿需由你自行复制发送，系统不会自动联系任何商家</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var API = ""; // 同源
+  var token = localStorage.getItem("rq_token") || "";
+  var requestId = localStorage.getItem("rq_request_id") || null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var thread = $("thread"), main = $("main"), input = $("input"), sendBtn = $("sendBtn");
+
+  // ---------- helpers ----------
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function scrollBottom() { main.scrollTop = main.scrollHeight; }
+  function fmtPrice(q) {
+    if (q.quote_min != null && q.quote_max != null) return "$" + q.quote_min + " - $" + q.quote_max;
+    if (q.quote_amount != null) return "$" + q.quote_amount;
+    return "—";
+  }
+
+  function addMsg(role, text, cards) {
+    var msg = el("div", "msg " + role);
+    msg.appendChild(el("div", "avatar", role === "user" ? "我" : "🔧"));
+    var stack = el("div", "stack");
+    if (text) stack.appendChild(el("div", "bubble", text));
+    (cards || []).forEach(function (c) { stack.appendChild(c); });
+    msg.appendChild(stack);
+    thread.appendChild(msg);
+    scrollBottom();
+    return msg;
+  }
+
+  function addTyping() {
+    var msg = el("div", "msg assistant");
+    msg.appendChild(el("div", "avatar", "🔧"));
+    var stack = el("div", "stack");
+    var bubble = el("div", "bubble");
+    var t = el("div", "typing");
+    t.appendChild(el("span")); t.appendChild(el("span")); t.appendChild(el("span"));
+    bubble.appendChild(t);
+    stack.appendChild(bubble);
+    msg.appendChild(stack);
+    thread.appendChild(msg);
+    scrollBottom();
+    return msg;
+  }
+
+  // ---------- result cards ----------
+  function vendorsCard(vendors, disclaimer) {
+    var card = el("div", "card");
+    card.appendChild(el("h3", null, "🔍 找到的商家" + (disclaimer ? "（" + disclaimer + "）" : "")));
+    vendors.slice(0, 6).forEach(function (v) {
+      var row = el("div", "row");
+      row.appendChild(el("div", "name", v.name));
+      var meta = [];
+      if (v.rating != null) meta.push("⭐ " + v.rating + (v.review_count != null ? " (" + v.review_count + ")" : ""));
+      if (v.distance_miles != null) meta.push(v.distance_miles + " mi");
+      if (v.phone) meta.push(v.phone);
+      row.appendChild(el("div", "meta", meta.join(" · ")));
+      row.appendChild(el("span", "badge", v.source === "mock" ? "演示数据" : v.source));
+      card.appendChild(row);
+    });
+    return card;
+  }
+
+  function draftsCard(drafts) {
+    var card = el("div", "card");
+    card.appendChild(el("h3", null, "✉️ 询价草稿（复制后自行发送给商家）"));
+    drafts.forEach(function (d) {
+      var item = el("div", "draft");
+      var head = el("div", "head");
+      head.appendChild(el("div", "name", d.vendor ? d.vendor.name : d.vendor_id));
+      head.appendChild(el("span", "badge", d.channel === "sms_draft" ? "短信" : d.channel === "email_draft" ? "邮件" : "电话脚本"));
+      var btn = el("button", "copy-btn", "复制");
+      btn.addEventListener("click", function () {
+        navigator.clipboard.writeText(d.message_body).then(function () {
+          btn.textContent = "已复制 ✓";
+          setTimeout(function () { btn.textContent = "复制"; }, 1500);
+        });
+      });
+      head.appendChild(btn);
+      item.appendChild(head);
+      var pre = el("pre", null, d.message_body);
+      item.appendChild(pre);
+      card.appendChild(item);
+    });
+    return card;
+  }
+
+  function parsedCard(o) {
+    var card = el("div", "card");
+    card.appendChild(el("h3", null, "🧾 报价解析结果"));
+    var row1 = el("div", "row");
+    row1.appendChild(el("div", "name", o.vendor ? o.vendor.name : ""));
+    row1.appendChild(el("div", "meta", "报价 " + fmtPrice({ quote_min: o.parsed_quote_min, quote_max: o.parsed_quote_max, quote_amount: o.parsed_quote_amount })));
+    var conf = Math.round((o.confidence_score || 0) * 100);
+    row1.appendChild(el("span", "badge " + (conf >= 60 ? "green" : "amber"), "置信度 " + conf + "%"));
+    card.appendChild(row1);
+    if (o.parsed_availability) {
+      var row2 = el("div", "row");
+      row2.appendChild(el("div", "meta", "🗓️ " + o.parsed_availability));
+      card.appendChild(row2);
+    }
+    if (o.parsed_conditions) {
+      var row3 = el("div", "row");
+      row3.appendChild(el("div", "meta", "⚠️ " + o.parsed_conditions));
+      card.appendChild(row3);
+    }
+    return card;
+  }
+
+  function quotesCard(top3) {
+    var card = el("div", "card");
+    card.appendChild(el("h3", null, "🏆 Top 3 推荐（说「选择 1」即可选定）"));
+    var medals = ["🥇", "🥈", "🥉"];
+    top3.forEach(function (q, i) {
+      var item = el("div", "quote-item");
+      var head = el("div", "head");
+      head.appendChild(el("div", "rank", medals[i] || (i + 1) + "."));
+      head.appendChild(el("div", "name", q.vendor ? q.vendor.name : q.vendor_id));
+      head.appendChild(el("div", "price", fmtPrice(q)));
+      item.appendChild(head);
+      var bar = el("div", "scorebar");
+      var fill = el("div");
+      fill.style.width = Math.round((q.score || 0) * 100) + "%";
+      bar.appendChild(fill);
+      item.appendChild(bar);
+      item.appendChild(el("div", "reason", q.recommendation_reason || ""));
+      if (q.risk_note) item.appendChild(el("div", "risk", "⚠ " + q.risk_note));
+      card.appendChild(item);
+    });
+    return card;
+  }
+
+  function buildCards(data) {
+    var cards = [];
+    if (data.vendors && data.vendors.length) cards.push(vendorsCard(data.vendors, data.vendor_disclaimer === "Demo data. These are fictional vendors for testing." ? "演示数据" : null));
+    if (data.drafts && data.drafts.length && data.drafts[0].message_body) cards.push(draftsCard(data.drafts));
+    if (data.outreach && data.parsed) cards.push(parsedCard(data.outreach));
+    if (data.top3 && data.top3.length) cards.push(quotesCard(data.top3));
+    if (data.quote && data.quote.vendor) {
+      var c = el("div", "card");
+      c.appendChild(el("h3", null, "✅ 已选定商家"));
+      var row = el("div", "row");
+      row.appendChild(el("div", "name", data.quote.vendor.name));
+      row.appendChild(el("div", "meta", fmtPrice(data.quote) + (data.quote.vendor.phone ? " · " + data.quote.vendor.phone : "")));
+      row.appendChild(el("span", "badge green", "已选定"));
+      c.appendChild(row);
+      cards.push(c);
+    }
+    return cards;
+  }
+
+  function updatePill(data) {
+    var pill = $("statusPill");
+    if (data && data.request) {
+      pill.textContent = "当前请求：" + (data.request.ai_issue_summary || data.request.problem_description || "").slice(0, 40);
+      pill.classList.remove("hidden");
+    }
+  }
+
+  // ---------- api ----------
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign(
+      { "Content-Type": "application/json" },
+      token ? { Authorization: "Bearer " + token } : {},
+      opts.headers || {}
+    );
+    return fetch(API + path, opts).then(function (res) {
+      return res.json().then(function (body) {
+        if (!res.ok) throw new Error(body && body.message ? body.message : "请求失败 (" + res.status + ")");
+        return body;
+      });
+    });
+  }
+
+  var busy = false;
+  function send(text) {
+    text = (text || "").trim();
+    if (!text || busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    addMsg("user", text);
+    input.value = "";
+    autosize();
+    var typing = addTyping();
+
+    api("/chat", {
+      method: "POST",
+      body: JSON.stringify({ message: text, repair_request_id: requestId }),
+    })
+      .then(function (res) {
+        typing.remove();
+        if (res.repair_request_id) {
+          requestId = res.repair_request_id;
+          localStorage.setItem("rq_request_id", requestId);
+        }
+        addMsg("assistant", res.reply, buildCards(res.data || {}));
+        updatePill(res.data);
+      })
+      .catch(function (err) {
+        typing.remove();
+        if (/Unauthorized|token/i.test(err.message)) {
+          logout();
+          return;
+        }
+        addMsg("assistant", "出错了：" + err.message);
+      })
+      .finally(function () {
+        busy = false;
+        sendBtn.disabled = false;
+        input.focus();
+      });
+  }
+
+  // ---------- auth ----------
+  function showLogin() { $("loginOverlay").classList.remove("hidden"); }
+  function hideLogin() { $("loginOverlay").classList.add("hidden"); }
+  function logout() {
+    token = "";
+    localStorage.removeItem("rq_token");
+    showLogin();
+  }
+
+  $("loginBtn").addEventListener("click", doLogin);
+  $("password").addEventListener("keydown", function (e) { if (e.key === "Enter") doLogin(); });
+  function doLogin() {
+    $("loginErr").textContent = "";
+    api("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: $("email").value.trim(), password: $("password").value }),
+    })
+      .then(function (res) {
+        token = res.token;
+        localStorage.setItem("rq_token", token);
+        hideLogin();
+        greet(res.user && res.user.full_name);
+        input.focus();
+      })
+      .catch(function (err) { $("loginErr").textContent = err.message; });
+  }
+
+  function greet(name) {
+    if (thread.children.length > 0) return;
+    addMsg("assistant", (name ? "你好，" + name + "！" : "你好！") +
+      "我是维修报价助手。直接用一句话描述要修什么，我会自动完成：\n" +
+      "① 整理问题 → ② 搜索附近商家 → ③ 生成询价草稿\n\n" +
+      "你把草稿发给商家后，把对方回复粘贴给我即可解析报价；说「对比报价」生成 Top 3 推荐，说「选择 1」选定商家。\n\n" +
+      "可以点下方的示例快速体验 👇");
+  }
+
+  // ---------- ui wiring ----------
+  $("newChatBtn").addEventListener("click", function () {
+    requestId = null;
+    localStorage.removeItem("rq_request_id");
+    thread.innerHTML = "";
+    $("statusPill").classList.add("hidden");
+    greet();
+    input.focus();
+  });
+  $("logoutBtn").addEventListener("click", logout);
+
+  $("chips").addEventListener("click", function (e) {
+    if (e.target.classList.contains("chip")) send(e.target.textContent);
+  });
+  sendBtn.addEventListener("click", function () { send(input.value); });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      send(input.value);
+    }
+  });
+  function autosize() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 140) + "px";
+  }
+  input.addEventListener("input", autosize);
+
+  // ---------- boot ----------
+  if (token) {
+    api("/me", { method: "GET" })
+      .then(function (me) { hideLogin(); greet(me.full_name); input.focus(); })
+      .catch(function () { logout(); });
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
