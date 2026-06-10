@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RepairQuote AI — AI 维修报价助手</title>
+  <title>RepairQuote AI — AI Repair Quote Assistant</title>
   <meta name="description" content="AI-powered repair quote assistant for US landlords and homeowners. 面向美国房东与业主的 AI 维修报价助手。" />
   <meta name="theme-color" content="#0F766E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,6 +22,8 @@
       --radius: 16px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html[data-lang="en"] .i18n-zh { display: none !important; }
+    html[data-lang="zh"] .i18n-en { display: none !important; }
     body {
       font-family: Inter, "Noto Sans SC", system-ui, -apple-system, sans-serif;
       background: var(--bg);
@@ -40,7 +42,7 @@
     }
     .nav {
       display: flex; align-items: center; justify-content: space-between;
-      height: 64px; gap: 16px;
+      height: 64px; gap: 12px;
     }
     .logo {
       display: flex; align-items: center; gap: 10px;
@@ -52,9 +54,25 @@
       background: var(--accent); color: #fff;
       display: grid; place-items: center; font-size: 14px; font-weight: 700;
     }
-    .nav-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-right { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
     .nav-links a { color: var(--text-secondary); font-size: 13px; font-weight: 500; text-decoration: none; }
     .nav-links a:hover { color: var(--text); }
+    .lang-switch {
+      display: inline-flex; padding: 3px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; gap: 2px;
+    }
+    .lang-switch button {
+      border: none; background: transparent; cursor: pointer;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      font-family: inherit; transition: background 0.15s, color 0.15s;
+    }
+    .lang-switch button:hover { color: var(--text); }
+    .lang-switch button.active {
+      background: var(--accent); color: #fff;
+    }
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 10px 20px; border-radius: 999px; font-size: 14px; font-weight: 600;
@@ -72,21 +90,14 @@
     }
     h1 {
       font-size: clamp(32px, 5.5vw, 52px); font-weight: 700;
-      letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 8px;
+      letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 24px;
     }
-    .h1-zh {
-      font-size: clamp(22px, 4vw, 36px); font-weight: 600;
-      color: var(--text-secondary); letter-spacing: 0.02em;
-      margin-bottom: 24px; line-height: 1.3;
-    }
-    .hero-desc { max-width: 680px; margin: 0 auto 12px; }
-    .hero-desc .en {
+    html[data-lang="zh"] h1 { letter-spacing: 0.02em; font-weight: 600; }
+    .hero-desc {
+      max-width: 680px; margin: 0 auto;
       font-size: 17px; color: var(--text-secondary); line-height: 1.75;
     }
-    .hero-desc .zh {
-      font-size: 16px; color: var(--text-tertiary); line-height: 1.8;
-      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
-    }
+    html[data-lang="zh"] .hero-desc { font-size: 16px; line-height: 1.8; }
     .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
     .stats {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
@@ -97,21 +108,18 @@
       border-radius: var(--radius); padding: 24px 16px; text-align: center;
     }
     .stat strong { display: block; font-size: 28px; font-weight: 700; color: var(--accent); }
-    .stat .en { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
-    .stat .zh { display: block; font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+    .stat span { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
     section { padding: 64px 0; }
     .section-head { text-align: center; margin-bottom: 48px; }
     section h2 {
       font-size: clamp(26px, 4vw, 32px); font-weight: 700;
-      letter-spacing: -0.02em; margin-bottom: 6px;
+      letter-spacing: -0.02em; margin-bottom: 12px;
     }
-    .h2-zh {
-      font-size: 18px; font-weight: 600; color: var(--accent);
-      margin-bottom: 12px;
+    html[data-lang="zh"] section h2 { color: var(--accent); font-weight: 600; }
+    .section-sub {
+      max-width: 620px; margin: 0 auto;
+      font-size: 16px; color: var(--text-secondary); line-height: 1.65;
     }
-    .section-sub { max-width: 620px; margin: 0 auto; }
-    .section-sub .en { font-size: 16px; color: var(--text-secondary); line-height: 1.65; }
-    .section-sub .zh { font-size: 15px; color: var(--text-tertiary); line-height: 1.7; margin-top: 8px; }
     .steps {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;
     }
@@ -125,10 +133,9 @@
       display: grid; place-items: center; font-weight: 700; font-size: 14px;
       margin-bottom: 14px;
     }
-    .step h3 { font-size: 17px; font-weight: 600; margin-bottom: 2px; }
-    .step .title-zh { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
-    .step .en { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
-    .step .zh { font-size: 13px; color: var(--text-tertiary); line-height: 1.65; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .step h3 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+    html[data-lang="zh"] .step h3 { color: var(--accent); }
+    .step p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
     .principles {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
     }
@@ -137,10 +144,11 @@
       border-radius: 0 var(--radius) var(--radius) 0;
       padding: 20px 24px;
     }
-    .principle strong { display: block; margin-bottom: 2px; font-size: 15px; }
-    .principle .title-zh { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
-    .principle .en { font-size: 14px; color: var(--text-secondary); line-height: 1.55; }
-    .principle .zh { font-size: 13px; color: var(--text-tertiary); line-height: 1.6; margin-top: 6px; }
+    .principle strong {
+      display: block; margin-bottom: 8px; font-size: 15px;
+    }
+    html[data-lang="zh"] .principle strong { color: var(--accent); }
+    .principle p { font-size: 14px; color: var(--text-secondary); line-height: 1.55; }
     .tech {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
     }
@@ -153,17 +161,19 @@
       background: var(--text); color: #fff; border-radius: 24px;
       padding: 52px 32px; text-align: center; margin: 0 0 64px;
     }
-    .cta h2 { color: #fff; margin-bottom: 4px; font-size: 28px; }
-    .cta .h2-zh { color: rgba(255,255,255,0.75); margin-bottom: 16px; }
-    .cta .en { color: rgba(255,255,255,0.72); margin-bottom: 8px; max-width: 520px; margin-left: auto; margin-right: auto; font-size: 15px; }
-    .cta .zh { color: rgba(255,255,255,0.5); margin-bottom: 28px; max-width: 520px; margin-left: auto; margin-right: auto; font-size: 14px; }
+    .cta h2 { color: #fff; margin-bottom: 16px; font-size: 28px; }
+    html[data-lang="zh"] .cta h2 { color: rgba(255,255,255,0.9); }
+    .cta p {
+      color: rgba(255,255,255,0.72); margin-bottom: 28px;
+      max-width: 520px; margin-left: auto; margin-right: auto; font-size: 15px;
+    }
     .cta .btn-primary { background: var(--accent); }
     footer {
       border-top: 1px solid var(--border); padding: 32px 0;
       text-align: center; font-size: 13px; color: var(--text-tertiary); line-height: 1.8;
     }
     @media (max-width: 720px) {
-      .nav-links .nav-text { display: none; }
+      .nav-links { display: none; }
       .stats { grid-template-columns: 1fr; }
       .hero { padding-top: 40px; }
     }
@@ -176,51 +186,61 @@
         <span class="logo-icon">RQ</span>
         RepairQuote AI
       </a>
-      <nav class="nav-links">
-        <a class="nav-text" href="#how-it-works">How it works · 流程</a>
-        <a class="nav-text" href="#principles">Principles · 原则</a>
-        <a class="nav-text" href="#tech">Tech · 技术</a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a class="i18n-en" href="#how-it-works">How it works</a>
+          <a class="i18n-zh" href="#how-it-works">核心流程</a>
+          <a class="i18n-en" href="#principles">Principles</a>
+          <a class="i18n-zh" href="#principles">设计原则</a>
+          <a class="i18n-en" href="#tech">Tech</a>
+          <a class="i18n-zh" href="#tech">技术栈</a>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
+          <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        </div>
         <a class="btn btn-primary" href="https://github.com/chenchen-stack/repairquote-ai" target="_blank" rel="noopener">GitHub</a>
-      </nav>
+      </div>
     </div>
   </header>
 
   <main>
     <section class="hero">
       <div class="container">
-        <span class="badge">AI Agent · Home Repair · Open Source · 开源</span>
-        <h1>Your AI assistant for<br />home repair quotes</h1>
-        <p class="h1-zh">你的 AI 家庭维修报价助手</p>
-        <div class="hero-desc">
-          <p class="en">
-            Describe a small repair. RepairQuote AI structures the issue, searches compliant
-            vendor sources, drafts outreach, parses replies, and ranks quotes — while you
-            keep final control of every message and decision.
-          </p>
-          <p class="zh">
-            描述一次小型家庭维修，RepairQuote AI 会结构化问题、检索合规商家、生成外联草稿、
-            解析回复并排序报价——每一步消息与决策仍由你掌控。
-          </p>
-        </div>
+        <span class="badge i18n-en">AI Agent · Home Repair · Open Source</span>
+        <span class="badge i18n-zh">AI Agent · 家庭维修 · 开源</span>
+        <h1 class="i18n-en">Your AI assistant for<br />home repair quotes</h1>
+        <h1 class="i18n-zh">你的 AI 家庭维修<br />报价助手</h1>
+        <p class="hero-desc i18n-en">
+          Describe a small repair. RepairQuote AI structures the issue, searches compliant
+          vendor sources, drafts outreach, parses replies, and ranks quotes — while you
+          keep final control of every message and decision.
+        </p>
+        <p class="hero-desc i18n-zh">
+          描述一次小型家庭维修，RepairQuote AI 会结构化问题、检索合规商家、生成外联草稿、
+          解析回复并排序报价——每一步消息与决策仍由你掌控。
+        </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/chenchen-stack/repairquote-ai#5-local-setup--本地运行" target="_blank" rel="noopener">Get started · 快速开始</a>
-          <a class="btn btn-secondary" href="https://github.com/chenchen-stack/repairquote-ai/blob/main/README.md" target="_blank" rel="noopener">Read docs · 阅读文档</a>
+          <a class="btn btn-primary i18n-en" href="https://github.com/chenchen-stack/repairquote-ai#5-local-setup--本地运行" target="_blank" rel="noopener">Get started</a>
+          <a class="btn btn-primary i18n-zh" href="https://github.com/chenchen-stack/repairquote-ai#5-local-setup--本地运行" target="_blank" rel="noopener">快速开始</a>
+          <a class="btn btn-secondary i18n-en" href="https://github.com/chenchen-stack/repairquote-ai/blob/main/README.md" target="_blank" rel="noopener">Read docs</a>
+          <a class="btn btn-secondary i18n-zh" href="https://github.com/chenchen-stack/repairquote-ai/blob/main/README.md" target="_blank" rel="noopener">阅读文档</a>
         </div>
         <div class="stats">
           <div class="stat">
             <strong>7</strong>
-            <span class="en">Step repair workflow</span>
-            <span class="zh">步维修工作流</span>
+            <span class="i18n-en">Step repair workflow</span>
+            <span class="i18n-zh">步维修工作流</span>
           </div>
           <div class="stat">
             <strong>3</strong>
-            <span class="en">Apps in monorepo</span>
-            <span class="zh">个应用单体仓库</span>
+            <span class="i18n-en">Apps in monorepo</span>
+            <span class="i18n-zh">个应用单体仓库</span>
           </div>
           <div class="stat">
             <strong>MIT</strong>
-            <span class="en">Open source license</span>
-            <span class="zh">开源许可证</span>
+            <span class="i18n-en">Open source license</span>
+            <span class="i18n-zh">开源许可证</span>
           </div>
         </div>
       </div>
@@ -229,62 +249,60 @@
     <section id="how-it-works">
       <div class="container">
         <div class="section-head">
-          <h2>How it works</h2>
-          <p class="h2-zh">核心流程</p>
-          <div class="section-sub">
-            <p class="en">From broken faucet to ranked quotes — organized by AI, decided by you.</p>
-            <p class="zh">从漏水水龙头到排序报价——AI 帮你整理，你来决策。</p>
-          </div>
+          <h2 class="i18n-en">How it works</h2>
+          <h2 class="i18n-zh">核心流程</h2>
+          <p class="section-sub i18n-en">From broken faucet to ranked quotes — organized by AI, decided by you.</p>
+          <p class="section-sub i18n-zh">从漏水水龙头到排序报价——AI 帮你整理，你来决策。</p>
         </div>
         <div class="steps">
           <div class="step">
             <div class="step-num">1</div>
-            <h3>Describe</h3>
-            <p class="title-zh">描述</p>
-            <p class="en">Submit a repair with photos, urgency, availability and budget.</p>
-            <p class="zh">提交维修需求，附照片、紧急程度、可上门时间与预算。</p>
+            <h3 class="i18n-en">Describe</h3>
+            <h3 class="i18n-zh">描述</h3>
+            <p class="i18n-en">Submit a repair with photos, urgency, availability and budget.</p>
+            <p class="i18n-zh">提交维修需求，附照片、紧急程度、可上门时间与预算。</p>
           </div>
           <div class="step">
             <div class="step-num">2</div>
-            <h3>Structure</h3>
-            <p class="title-zh">结构化</p>
-            <p class="en">AI normalizes summary, vendor type, search terms and risk flags.</p>
-            <p class="zh">AI 归纳摘要、商家类型、检索词与风险标记。</p>
+            <h3 class="i18n-en">Structure</h3>
+            <h3 class="i18n-zh">结构化</h3>
+            <p class="i18n-en">AI normalizes summary, vendor type, search terms and risk flags.</p>
+            <p class="i18n-zh">AI 归纳摘要、商家类型、检索词与风险标记。</p>
           </div>
           <div class="step">
             <div class="step-num">3</div>
-            <h3>Search</h3>
-            <p class="title-zh">搜索</p>
-            <p class="en">Find vendors via Google Places, Yelp Fusion, CSV import, or mock data.</p>
-            <p class="zh">从 Google Places、Yelp、CSV 导入或模拟数据中找商家。</p>
+            <h3 class="i18n-en">Search</h3>
+            <h3 class="i18n-zh">搜索</h3>
+            <p class="i18n-en">Find vendors via Google Places, Yelp Fusion, CSV import, or mock data.</p>
+            <p class="i18n-zh">从 Google Places、Yelp、CSV 导入或模拟数据中找商家。</p>
           </div>
           <div class="step">
             <div class="step-num">4</div>
-            <h3>Draft</h3>
-            <p class="title-zh">草稿</p>
-            <p class="en">AI writes polite outreach drafts. You review, edit and send manually.</p>
-            <p class="zh">AI 生成礼貌外联草稿，你审阅、编辑后自行发送。</p>
+            <h3 class="i18n-en">Draft</h3>
+            <h3 class="i18n-zh">草稿</h3>
+            <p class="i18n-en">AI writes polite outreach drafts. You review, edit and send manually.</p>
+            <p class="i18n-zh">AI 生成礼貌外联草稿，你审阅、编辑后自行发送。</p>
           </div>
           <div class="step">
             <div class="step-num">5</div>
-            <h3>Collect</h3>
-            <p class="title-zh">收集</p>
-            <p class="en">Paste vendor replies; AI parses amounts, availability and conditions.</p>
-            <p class="zh">粘贴商家回复，AI 解析报价、档期与条件。</p>
+            <h3 class="i18n-en">Collect</h3>
+            <h3 class="i18n-zh">收集</h3>
+            <p class="i18n-en">Paste vendor replies; AI parses amounts, availability and conditions.</p>
+            <p class="i18n-zh">粘贴商家回复，AI 解析报价、档期与条件。</p>
           </div>
           <div class="step">
             <div class="step-num">6</div>
-            <h3>Compare</h3>
-            <p class="title-zh">对比</p>
-            <p class="en">Quotes ranked by price, availability, rating, distance and response speed.</p>
-            <p class="zh">按价格、档期、评分、距离与响应速度排序报价。</p>
+            <h3 class="i18n-en">Compare</h3>
+            <h3 class="i18n-zh">对比</h3>
+            <p class="i18n-en">Quotes ranked by price, availability, rating, distance and response speed.</p>
+            <p class="i18n-zh">按价格、档期、评分、距离与响应速度排序报价。</p>
           </div>
           <div class="step">
             <div class="step-num">7</div>
-            <h3>Choose</h3>
-            <p class="title-zh">选择</p>
-            <p class="en">Select a vendor and get a clear next-steps checklist.</p>
-            <p class="zh">选定商家，获得清晰的后续行动清单。</p>
+            <h3 class="i18n-en">Choose</h3>
+            <h3 class="i18n-zh">选择</h3>
+            <p class="i18n-en">Select a vendor and get a clear next-steps checklist.</p>
+            <p class="i18n-zh">选定商家，获得清晰的后续行动清单。</p>
           </div>
         </div>
       </div>
@@ -293,37 +311,35 @@
     <section id="principles">
       <div class="container">
         <div class="section-head">
-          <h2>Assistant, not marketplace</h2>
-          <p class="h2-zh">助手，而非中介平台</p>
-          <div class="section-sub">
-            <p class="en">Designed for App Store compliance and landlord trust.</p>
-            <p class="zh">为 App Store 合规与房东信任而设计。</p>
-          </div>
+          <h2 class="i18n-en">Assistant, not marketplace</h2>
+          <h2 class="i18n-zh">助手，而非中介平台</h2>
+          <p class="section-sub i18n-en">Designed for App Store compliance and landlord trust.</p>
+          <p class="section-sub i18n-zh">为 App Store 合规与房东信任而设计。</p>
         </div>
         <div class="principles">
           <div class="principle">
-            <strong>No vendor vetting claims</strong>
-            <p class="title-zh">不背书商家资质</p>
-            <p class="en">Vendors are search results from data providers, clearly labeled.</p>
-            <p class="zh">商家仅为数据源检索结果，并清晰标注来源。</p>
+            <strong class="i18n-en">No vendor vetting claims</strong>
+            <strong class="i18n-zh">不背书商家资质</strong>
+            <p class="i18n-en">Vendors are search results from data providers, clearly labeled.</p>
+            <p class="i18n-zh">商家仅为数据源检索结果，并清晰标注来源。</p>
           </div>
           <div class="principle">
-            <strong>No payments in-app</strong>
-            <p class="title-zh">应用内不收款</p>
-            <p class="en">We do not process transactions or take commissions.</p>
-            <p class="zh">不处理交易、不抽取佣金。</p>
+            <strong class="i18n-en">No payments in-app</strong>
+            <strong class="i18n-zh">应用内不收款</strong>
+            <p class="i18n-en">We do not process transactions or take commissions.</p>
+            <p class="i18n-zh">不处理交易、不抽取佣金。</p>
           </div>
           <div class="principle">
-            <strong>No auto-contact</strong>
-            <p class="title-zh">不自动联系商家</p>
-            <p class="en">AI writes drafts only — you copy and send from your own apps.</p>
-            <p class="zh">AI 只写草稿——由你用自有短信/邮件应用发送。</p>
+            <strong class="i18n-en">No auto-contact</strong>
+            <strong class="i18n-zh">不自动联系商家</strong>
+            <p class="i18n-en">AI writes drafts only — you copy and send from your own apps.</p>
+            <p class="i18n-zh">AI 只写草稿——由你用自有短信/邮件应用发送。</p>
           </div>
           <div class="principle">
-            <strong>No scraping</strong>
-            <p class="title-zh">不爬取数据</p>
-            <p class="en">Data from official APIs, user CSVs, or fictional mock data only.</p>
-            <p class="zh">仅使用官方 API、用户 CSV 或虚构模拟数据。</p>
+            <strong class="i18n-en">No scraping</strong>
+            <strong class="i18n-zh">不爬取数据</strong>
+            <p class="i18n-en">Data from official APIs, user CSVs, or fictional mock data only.</p>
+            <p class="i18n-zh">仅使用官方 API、用户 CSV 或虚构模拟数据。</p>
           </div>
         </div>
       </div>
@@ -332,12 +348,10 @@
     <section id="tech">
       <div class="container">
         <div class="section-head">
-          <h2>Built with</h2>
-          <p class="h2-zh">技术栈</p>
-          <div class="section-sub">
-            <p class="en">TypeScript monorepo — mobile, API and admin console.</p>
-            <p class="zh">TypeScript 单体仓库——移动端、API 与管理后台。</p>
-          </div>
+          <h2 class="i18n-en">Built with</h2>
+          <h2 class="i18n-zh">技术栈</h2>
+          <p class="section-sub i18n-en">TypeScript monorepo — mobile, API and admin console.</p>
+          <p class="section-sub i18n-zh">TypeScript 单体仓库——移动端、API 与管理后台。</p>
         </div>
         <div class="tech">
           <span>Expo · React Native</span>
@@ -352,10 +366,10 @@
 
     <div class="container">
       <div class="cta">
-        <h2>Ready to explore?</h2>
-        <p class="h2-zh">准备好探索了吗？</p>
-        <p class="en">Clone the repo, run locally in mock mode, or connect real LLM and vendor APIs.</p>
-        <p class="zh">克隆仓库，在 Mock 模式本地运行，或接入真实 LLM 与商家 API。</p>
+        <h2 class="i18n-en">Ready to explore?</h2>
+        <h2 class="i18n-zh">准备好探索了吗？</h2>
+        <p class="i18n-en">Clone the repo, run locally in mock mode, or connect real LLM and vendor APIs.</p>
+        <p class="i18n-zh">克隆仓库，在 Mock 模式本地运行，或接入真实 LLM 与商家 API。</p>
         <a class="btn btn-primary" href="https://github.com/chenchen-stack/repairquote-ai" target="_blank" rel="noopener">github.com/chenchen-stack/repairquote-ai</a>
       </div>
     </div>
@@ -363,12 +377,55 @@
 
   <footer>
     <div class="container">
-      <p>
+      <p class="i18n-en">
         RepairQuote AI · MIT License<br />
-        Quotes are estimates. Final price may vary after inspection.<br />
+        Quotes are estimates. Final price may vary after inspection.
+      </p>
+      <p class="i18n-zh">
+        RepairQuote AI · MIT 许可证<br />
         报价为预估，实地勘察后价格可能变动。
       </p>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "repairquote-lang";
+      var titles = {
+        en: "RepairQuote AI — AI Repair Quote Assistant",
+        zh: "RepairQuote AI — AI 维修报价助手"
+      };
+
+      function setLang(lang) {
+        if (lang !== "en" && lang !== "zh") lang = "en";
+        document.documentElement.setAttribute("data-lang", lang);
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.title = titles[lang];
+        document.querySelectorAll(".lang-switch button").forEach(function (btn) {
+          var active = btn.getAttribute("data-lang") === lang;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+      }
+
+      function detectLang() {
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === "en" || saved === "zh") return saved;
+        } catch (e) {}
+        var nav = navigator.language || "";
+        return nav.toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+      }
+
+      document.querySelectorAll(".lang-switch button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setLang(btn.getAttribute("data-lang"));
+        });
+      });
+
+      setLang(detectLang());
+    })();
+  </script>
 </body>
 </html>
